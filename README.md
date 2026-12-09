@@ -11,3 +11,4 @@ Trang web học từ vựng tiếng Anh cho người Việt mới bắt đầu: 
 | `style.css` | Màu sắc, phông chữ |
 | `app.js` | Xử lý: lật thẻ, chấm điểm, lưu tiến độ |
 | `data.js` | Danh sách từ vựng — thêm từ mới ở đây |
+| `PROMPT.md` | Prompt để nhờ Claude tạo lại trang này |
