@@ -1,0 +1,184 @@
+/*
+  VOICE   vui vẻ, rõ ràng, khích lệ — như một cô giáo dễ thương
+  IDEA    một xấp thẻ từ (flashcard) trên mặt bàn học
+  PICTURE thẻ từ lớn đang dùng được ngay ở đầu trang
+  COLOUR  xanh cobalt làm nền chính, giấy trắng, cam san hô làm điểm nhấn, vàng bút dạ quang
+  TYPE    Lexend (tiêu đề, dễ đọc) + Nunito (chữ thường) — cả hai hỗ trợ tiếng Việt
+  LAYOUT  dải tiêu đề + thanh chủ đề, vùng học lớn ở giữa, chân trang
+*/
+
+/* ---------- 1. Màu sắc & biến dùng chung ---------- */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f6fb, #0d1530);
+  --paper: light-dark(#ffffff, #18224a);
+  --ink: light-dark(#14182b, #eef1fb);
+  --muted: light-dark(#5a6180, #a9b1d4);
+  --cobalt: #2546d8;
+  --cobalt-deep: light-dark(#1a33a6, #0a1440);
+  --coral: #ff5a3c;
+  --hl: #ffe14d;
+  --ok: light-dark(#13804a, #4ade80);
+  --bad: light-dark(#c0262d, #ff7b7b);
+  --line: light-dark(#dfe3f0, #2b376a);
+  --radius: 18px;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+
+* { box-sizing: border-box; min-width: 0 }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.55 "Nunito", system-ui, sans-serif; overflow-x: clip;
+}
+h1, h2, h3 { font-family: "Lexend", system-ui, sans-serif; line-height: 1.1; margin: 0; text-wrap: balance }
+button { font: inherit; cursor: pointer }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--hl); outline-offset: 2px }
+
+/* ---------- 2. Đầu trang ---------- */
+.top {
+  background: var(--cobalt-deep); color: #fff;
+  padding: clamp(24px, 4vw, 48px) max(5vw, 16px) 0;
+  background-image: radial-gradient(circle at 85% 0%, #3a5cff 0, transparent 55%);
+}
+.top-in { max-width: 1240px; margin: 0 auto }
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px }
+.logo {
+  width: 44px; height: 44px; border-radius: 12px; background: var(--hl); color: var(--cobalt-deep);
+  display: grid; place-items: center; font: 700 20px "Lexend", sans-serif; transform: rotate(-6deg);
+}
+.brand b { font: 600 18px "Lexend", sans-serif }
+.top h1 { font-size: clamp(32px, 5vw, 52px); max-width: 18ch }
+.top h1 mark { background: none; color: var(--hl) }
+.top p { max-width: 60ch; color: #d6defc; margin: 12px 0 24px }
+
+/* Thanh tab (các chế độ học) */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px }
+.tab {
+  border: 0; background: transparent; color: #cdd6ff; padding: 12px 18px; min-height: 44px;
+  border-radius: 14px 14px 0 0; font-weight: 700;
+}
+.tab[aria-selected=true] { background: var(--bg); color: var(--ink) }
+
+/* ---------- 3. Vùng chính ---------- */
+main { max-width: 1240px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) max(5vw, 16px) 48px }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 22px }
+.bar label { font-weight: 700; color: var(--muted) }
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+.chip {
+  border: 2px solid var(--line); background: var(--paper); color: var(--ink);
+  border-radius: 999px; padding: 8px 16px; min-height: 44px; font-weight: 700;
+}
+.chip[aria-pressed=true] { background: var(--cobalt); border-color: var(--cobalt); color: #fff }
+.view[hidden], .bar[hidden] { display: none }
+
+/* ---------- 4. Thẻ từ (flashcard) ---------- */
+.study { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: start }
+.deck { position: relative; perspective: 1400px }
+.deck::before, .deck::after { /* hai thẻ "phía sau" tạo cảm giác một xấp thẻ */
+  content: ""; position: absolute; inset: 10px -8px -10px 8px; border-radius: var(--radius);
+  background: var(--paper); border: 2px solid var(--line); transform: rotate(2.5deg);
+}
+.deck::after { inset: 5px -4px -5px 4px; transform: rotate(-1.5deg) }
+.card {
+  position: relative; z-index: 1; width: 100%; min-height: 340px; border: 0; padding: 0;
+  background: none; color: inherit; transform-style: preserve-3d; transition: transform .5s;
+}
+.card.flip { transform: rotateY(180deg) }
+.face {
+  position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--radius);
+  background: var(--paper); border: 2px solid var(--line);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px;
+  padding: 28px; text-align: center; box-shadow: 0 18px 40px -18px rgba(20, 30, 90, .35);
+}
+.face.back { transform: rotateY(180deg); background: var(--cobalt); color: #fff; border-color: var(--cobalt) }
+.word { font: 700 clamp(40px, 7vw, 72px)/1 "Lexend", sans-serif; overflow-wrap: anywhere }
+.ipa { color: var(--muted); font-size: 20px }
+.hint { position: absolute; bottom: 16px; font-size: 14px; color: var(--muted) }
+.back .hint { color: #c9d3ff }
+.mean { font: 700 clamp(30px, 5vw, 46px)/1.1 "Lexend", sans-serif }
+.ex { font-size: 18px; max-width: 34ch }
+.ex i { display: block; color: #c9d3ff; font-size: 16px }
+.badge {
+  position: absolute; top: 16px; left: 16px; font-size: 13px; font-weight: 800;
+  padding: 4px 10px; border-radius: 999px; background: var(--hl); color: #14182b;
+}
+.count { position: absolute; top: 16px; right: 18px; font-size: 14px; color: var(--muted) }
+.back .count { color: #c9d3ff }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px }
+.btn {
+  min-height: 48px; padding: 10px 20px; border-radius: 14px; border: 2px solid var(--line);
+  background: var(--paper); color: var(--ink); font-weight: 800;
+}
+.btn.main { background: var(--coral); border-color: var(--coral); color: #fff }
+.btn.good { background: var(--ok); border-color: var(--ok); color: light-dark(#fff, #0d1530) }
+.btn.say { background: var(--hl); border-color: var(--hl); color: #14182b }
+.btn:disabled { opacity: .45; cursor: default }
+
+/* Bảng danh sách từ bên cạnh thẻ */
+.side { background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius); padding: 20px }
+.side h2 { font-size: 20px; margin-bottom: 12px }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 420px; overflow-y: auto }
+.list button {
+  width: 100%; display: flex; justify-content: space-between; gap: 10px; text-align: left;
+  border: 0; background: none; color: inherit; padding: 9px 10px; border-radius: 10px; min-height: 44px;
+}
+.list button:hover, .list button.on { background: light-dark(#eef1ff, #22306a) }
+.list small { color: var(--muted) }
+.list .done::before { content: "✓ "; color: var(--ok); font-weight: 900 }
+
+/* ---------- 5. Kiểm tra & Nghe-viết ---------- */
+.panel {
+  max-width: 720px; margin: 0 auto; background: var(--paper); border: 2px solid var(--line);
+  border-radius: var(--radius); padding: clamp(20px, 4vw, 40px); box-shadow: 0 18px 40px -22px rgba(20, 30, 90, .35);
+}
+.panel h2 { font-size: clamp(26px, 4vw, 36px); margin: 6px 0 6px }
+.q-meta { display: flex; justify-content: space-between; color: var(--muted); font-weight: 700; font-size: 14px }
+.meter { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 10px 0 22px }
+.meter i { display: block; height: 100%; background: var(--coral); transition: width .3s }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px }
+.opt {
+  min-height: 60px; border: 2px solid var(--line); background: var(--bg); color: var(--ink);
+  border-radius: 14px; padding: 12px; font-weight: 700; font-size: 18px;
+}
+.opt.right { background: var(--ok); border-color: var(--ok); color: #fff }
+.opt.wrong { background: var(--bad); border-color: var(--bad); color: #fff }
+.msg { min-height: 28px; margin-top: 16px; font-weight: 800 }
+.msg.ok { color: var(--ok) } .msg.no { color: var(--bad) }
+.result { text-align: center }
+.big { font: 700 clamp(56px, 10vw, 96px)/1 "Lexend", sans-serif; color: var(--cobalt) }
+:root[data-theme=dark] .big { color: var(--hl) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .big { color: var(--hl) } }
+
+.type { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px }
+.type input {
+  flex: 1 1 220px; min-height: 52px; font-size: 20px; padding: 10px 16px; border-radius: 14px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink);
+}
+
+/* ---------- 6. Tiến độ ---------- */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 26px }
+.stat { background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius); padding: 20px }
+.stat b { display: block; font: 700 clamp(32px, 5vw, 48px)/1 "Lexend", sans-serif; color: var(--coral) }
+.stat span { color: var(--muted); font-weight: 700 }
+.rows { background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 16px }
+.row-h { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 6px }
+.row-h span { color: var(--muted); white-space: nowrap }
+.row .meter { margin: 0 }
+.row .meter i { background: var(--cobalt) }
+
+/* ---------- 7. Chân trang ---------- */
+footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16px 40px }
+
+/* ---------- 8. Điện thoại & máy tính bảng ---------- */
+@media (max-width: 860px) { .study { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 600px) {
+  .card { min-height: 300px }
+  .opts { grid-template-columns: minmax(0, 1fr) }
+  .stats { grid-template-columns: minmax(0, 1fr) }
+  .tabs { flex-wrap: nowrap; overflow-x: auto }
+  .tab { padding: 10px 12px; flex: none }
+  .controls .btn { flex: 1 1 40% }
+}
+@media (prefers-reduced-motion: reduce) { .card, .meter i { transition: none } }

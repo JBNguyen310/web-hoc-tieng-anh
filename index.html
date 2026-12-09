@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+  index.html — KHUNG XƯƠNG CỦA TRANG WEB
+  HTML chỉ mô tả "trang có những gì". Màu sắc nằm ở style.css,
+  còn mọi hành động (lật thẻ, chấm điểm...) nằm ở app.js.
+-->
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Học tiếng Anh</title>
+  <meta name="claude:search" content="Trang web học từ vựng tiếng Anh cho người Việt mới bắt đầu. Người học lật thẻ từ có phiên âm và câu ví dụ, nghe phát âm, làm bài trắc nghiệm, luyện nghe rồi gõ lại từ, và xem tiến độ theo chủ đề. Giao diện xanh cobalt với thẻ từ lớn như một xấp flashcard trên bàn học.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&family=Nunito:wght@400;700;800;900&display=swap&subset=vietnamese" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- PHẦN ĐẦU TRANG -->
+  <header class="top">
+    <div class="top-in">
+      <div class="brand"><span class="logo">Aa</span><b>Học tiếng Anh mỗi ngày</b></div>
+      <h1>Mỗi ngày <mark>8 từ mới</mark>, nói tiếng Anh tự tin hơn</h1>
+      <p>Lật thẻ để xem nghĩa, bấm loa để nghe phát âm, rồi tự kiểm tra. Trang tự ghi nhớ những từ bạn đã thuộc trên trình duyệt này.</p>
+
+      <!-- Bốn chế độ học. data-view cho biết bấm vào sẽ mở phần nào -->
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" data-view="cards" aria-selected="true">Thẻ từ</button>
+        <button class="tab" role="tab" data-view="quiz" aria-selected="false">Kiểm tra</button>
+        <button class="tab" role="tab" data-view="dict" aria-selected="false">Nghe &amp; viết</button>
+        <button class="tab" role="tab" data-view="prog" aria-selected="false">Tiến độ</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Chọn chủ đề (các nút được tạo tự động từ data.js) -->
+    <div class="bar" id="topicBar">
+      <label>Chủ đề:</label>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <!-- CHẾ ĐỘ 1: THẺ TỪ -->
+    <section class="view" id="cards">
+      <div class="study">
+        <div>
+          <div class="deck">
+            <button class="card" id="card" aria-label="Lật thẻ">
+              <div class="face front">
+                <span class="badge" id="badge">Chào hỏi</span>
+                <span class="count" id="count">1 / 8</span>
+                <div class="word" id="word">hello</div>
+                <div class="ipa" id="ipa">/həˈloʊ/</div>
+                <span class="hint">Bấm vào thẻ hoặc phím Cách để lật</span>
+              </div>
+              <div class="face back">
+                <span class="count" id="count2">1 / 8</span>
+                <div class="mean" id="mean">xin chào</div>
+                <div class="ex" id="ex">Hello, my name is Lan. <i>Xin chào, tên tôi là Lan.</i></div>
+                <span class="hint">Bấm để lật lại</span>
+              </div>
+            </button>
+          </div>
+          <div class="controls">
+            <button class="btn" id="prev">← Trước</button>
+            <button class="btn say" id="say"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> Nghe</button>
+            <button class="btn good" id="know">Đã nhớ ✓</button>
+            <button class="btn main" id="next">Tiếp →</button>
+          </div>
+        </div>
+        <aside class="side">
+          <h2 id="listTitle">Danh sách từ</h2>
+          <ul class="list" id="list"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHẾ ĐỘ 2: KIỂM TRA TRẮC NGHIỆM -->
+    <section class="view" id="quiz" hidden>
+      <div class="panel" id="quizBox"></div>
+    </section>
+
+    <!-- CHẾ ĐỘ 3: NGHE & VIẾT -->
+    <section class="view" id="dict" hidden>
+      <div class="panel" id="dictBox"></div>
+    </section>
+
+    <!-- CHẾ ĐỘ 4: TIẾN ĐỘ -->
+    <section class="view" id="prog" hidden>
+      <div class="stats">
+        <div class="stat"><b id="sLearned">0</b><span>từ đã nhớ</span></div>
+        <div class="stat"><b id="sStreak">0</b><span>ngày học liên tiếp</span></div>
+        <div class="stat"><b id="sBest">0</b><span>điểm kiểm tra cao nhất (/10)</span></div>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="controls"><button class="btn" id="reset">Xoá tiến độ và học lại từ đầu</button></div>
+    </section>
+  </main>
+
+  <footer>Tự làm bằng HTML, CSS và JavaScript · Từ vựng nằm trong tệp data.js, bạn có thể tự thêm</footer>
+
+  <!-- Nạp dữ liệu trước, rồi mới nạp phần xử lý -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
