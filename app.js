@@ -9,9 +9,36 @@
   const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
-  // Gắn tên chủ đề vào từng từ, và tạo danh sách "Tất cả"
-  TOPICS.forEach((t) => t.words.forEach((w) => (w.topic = t.name)));
-  const ALL = TOPICS.flatMap((t) => t.words);
+  // ---------- 1b. Từ do giáo viên tự thêm ----------
+  // Lưu trong bộ nhớ trình duyệt, dạng: [{ topic, en, ipa, vi, ex, exVi }, ...]
+  const CKEY = "hoc-tieng-anh-tu-them-v1";
+  let custom = [];
+  try { const c = JSON.parse(localStorage.getItem(CKEY) || "[]"); if (Array.isArray(c)) custom = c.map(clean).filter(Boolean); } catch (e) {}
+  const persistCustom = () => { try { localStorage.setItem(CKEY, JSON.stringify(custom)); } catch (e) {} };
+
+  // Làm sạch một từ: cắt khoảng trắng, giới hạn độ dài, bỏ nếu thiếu chủ đề / từ / nghĩa
+  function clean(x) {
+    if (!x || typeof x !== "object") return null;
+    const f = (k, n) => String(x[k] ?? "").trim().slice(0, n);
+    const w = { topic: f("topic", 40), en: f("en", 40), ipa: f("ipa", 40), vi: f("vi", 60), ex: f("ex", 120), exVi: f("exVi", 120) };
+    return w.topic && w.en && w.vi ? w : null;
+  }
+
+  // Ghép từ có sẵn (data.js) với từ giáo viên thêm, rồi tạo danh sách "Tất cả"
+  const BASE = TOPICS.map((t) => ({ ...t, words: [...t.words] }));
+  let ALL = [];
+  function buildTopics() {
+    TOPICS.length = 0;
+    BASE.forEach((t) => TOPICS.push({ ...t, words: [...t.words] }));
+    custom.forEach((c) => {
+      let t = TOPICS.find((x) => x.name.toLowerCase() === c.topic.toLowerCase());
+      if (!t) { t = { id: "them-" + c.topic.toLowerCase(), name: c.topic, words: [] }; TOPICS.push(t); }
+      t.words.push({ ...c });
+    });
+    TOPICS.forEach((t) => t.words.forEach((w) => (w.topic = t.name)));
+    ALL = TOPICS.flatMap((t) => t.words);
+  }
+  buildTopics();
 
   // ---------- 2. Ghi nhớ tiến độ (localStorage = bộ nhớ của trình duyệt) ----------
   const KEY = "hoc-tieng-anh-v1";
@@ -45,12 +72,16 @@
 
   // ---------- 4. Chọn chủ đề ----------
   let topicId = "all";
-  const words = () => (topicId === "all" ? ALL : TOPICS.find((t) => t.id === topicId).words);
+  function words() {
+    const t = TOPICS.find((x) => x.id === topicId);
+    if (!t) topicId = "all"; // chủ đề vừa bị xoá hết từ
+    return t ? t.words : ALL;
+  }
 
   function drawChips() {
     const items = [{ id: "all", name: "Tất cả" }, ...TOPICS];
     $("chips").innerHTML = items
-      .map((t) => `<button class="chip" data-id="${t.id}" aria-pressed="${t.id === topicId}">${esc(t.name)}</button>`)
+      .map((t) => `<button class="chip" data-id="${esc(t.id)}" aria-pressed="${t.id === topicId}">${esc(t.name)}</button>`)
       .join("");
   }
   $("chips").addEventListener("click", (e) => {
@@ -68,6 +99,7 @@
 
   function showCard() {
     const list = words();
+    if (idx >= list.length) idx = 0;
     const w = list[idx];
     card.classList.remove("flip");
     $("badge").textContent = w.topic;
@@ -239,12 +271,84 @@
     drawProgress(); showCard();
   });
 
-  // ---------- 9. Chuyển giữa các chế độ (tab) ----------
+  // ---------- 9. Chế độ GIÁO VIÊN: tự thêm thẻ từ ----------
+  // Sau mỗi lần thêm / xoá / nhập: lưu lại và vẽ lại mọi phần
+  function afterChange() {
+    persistCustom();
+    buildTopics();
+    drawChips(); showCard(); startQuiz(); newDict(); drawTeach();
+  }
+  const exists = (w) => custom.some((c) => c.topic.toLowerCase() === w.topic.toLowerCase() && c.en.toLowerCase() === w.en.toLowerCase())
+    || BASE.some((t) => t.name.toLowerCase() === w.topic.toLowerCase() && t.words.some((x) => x.en.toLowerCase() === w.en.toLowerCase()));
+
+  function drawTeach() {
+    $("topicList").innerHTML = TOPICS.map((t) => `<option value="${esc(t.name)}">`).join("");
+    $("mineTitle").textContent = `Từ đã thêm (${custom.length})`;
+    $("mine").innerHTML = custom.length
+      ? custom.map((c, i) => `<li><span class="w"><b>${esc(c.en)}</b><small>${esc(c.vi)} · ${esc(c.topic)}</small></span><button data-i="${i}" aria-label="Xoá ${esc(c.en)}">Xoá</button></li>`).join("")
+      : `<li class="empty">Chưa có từ nào. Hãy thêm từ đầu tiên ở khung bên cạnh.</li>`;
+  }
+
+  $("addForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const w = clean({ topic: $("fTopic").value, en: $("fEn").value, ipa: $("fIpa").value, vi: $("fVi").value, ex: $("fEx").value, exVi: $("fExVi").value });
+    const msg = $("aMsg");
+    if (!w) { msg.className = "msg no"; msg.textContent = "Hãy điền chủ đề, từ tiếng Anh và nghĩa tiếng Việt."; return; }
+    if (exists(w)) { msg.className = "msg no"; msg.textContent = `Từ "${w.en}" đã có trong chủ đề "${w.topic}".`; return; }
+    custom.push(w);
+    afterChange();
+    msg.className = "msg ok";
+    msg.textContent = `Đã thêm "${w.en}" vào chủ đề "${w.topic}".`;
+    ["fEn", "fIpa", "fVi", "fEx", "fExVi"].forEach((id) => ($(id).value = "")); // giữ chủ đề để thêm tiếp
+    $("fEn").focus();
+  });
+
+  $("mine").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-i]");
+    if (!b) return;
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Chắc chưa?"; return; } // bấm 2 lần mới xoá
+    custom.splice(+b.dataset.i, 1);
+    afterChange();
+  });
+
+  // Tải bộ từ đã thêm thành một tệp để gửi cho học sinh
+  $("exp").addEventListener("click", () => {
+    const msg = $("iMsg");
+    if (!custom.length) { msg.className = "msg no"; msg.textContent = "Chưa có từ nào để tải."; return; }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(custom, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "tu-vung-them.json";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    msg.className = "msg ok"; msg.textContent = "Đã tải tệp tu-vung-them.json.";
+  });
+
+  // Nhập tệp từ vựng giáo viên gửi
+  $("imp").addEventListener("click", () => $("impFile").click());
+  $("impFile").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    const msg = $("iMsg");
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data)) throw new Error();
+      let added = 0;
+      data.map(clean).filter(Boolean).forEach((w) => { if (!exists(w)) { custom.push(w); added++; } });
+      afterChange();
+      msg.className = "msg ok"; msg.textContent = `Đã nhập ${added} từ mới.`;
+    } catch (err) {
+      msg.className = "msg no"; msg.textContent = "Tệp không đúng. Hãy chọn tệp tu-vung-them.json do giáo viên gửi.";
+    }
+  });
+
+  // ---------- 10. Chuyển giữa các chế độ (tab) ----------
   function openView(name) {
     document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.view === name));
     document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== name));
-    $("topicBar").hidden = name === "prog";
+    $("topicBar").hidden = name === "prog" || name === "teach";
     if (name === "prog") drawProgress();
+    if (name === "teach") drawTeach();
     if (name === "cards") showCard();
   }
   document.querySelector(".tabs").addEventListener("click", (e) => {
@@ -252,7 +356,7 @@
     if (t) openView(t.dataset.view);
   });
 
-  // ---------- 10. Khởi động ----------
+  // ---------- 11. Khởi động ----------
   drawChips();
   showCard();
   startQuiz();

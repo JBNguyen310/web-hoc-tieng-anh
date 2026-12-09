@@ -168,15 +168,38 @@ main { max-width: 1240px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) max(5v
 .row .meter { margin: 0 }
 .row .meter i { background: var(--cobalt) }
 
-/* ---------- 7. Chân trang ---------- */
+/* ---------- 7. Giáo viên thêm từ ---------- */
+.teach { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: start }
+.teach .panel { max-width: none; margin: 0 }
+.teach h3 { font-size: 18px; margin-top: 24px }
+.note { color: var(--muted); margin: 6px 0 0 }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px }
+.fields .wide { grid-column: 1 / -1 }
+.fields label { display: grid; gap: 6px; font-weight: 800 }
+.fields input {
+  min-height: 48px; font: inherit; font-weight: 400; padding: 8px 14px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.mine { margin-top: 8px }
+.mine li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px }
+.mine li:nth-child(odd) { background: light-dark(#f4f6fb, #142050) }
+.mine .w { flex: 1; display: grid }
+.mine .w small { color: var(--muted) }
+.mine button {
+  width: auto; min-height: 40px; padding: 6px 12px; border-radius: 10px;
+  border: 2px solid var(--line); background: var(--paper); color: var(--bad); font-weight: 800;
+}
+.mine .empty { color: var(--muted); background: none }
+
+/* ---------- 8. Chân trang ---------- */
 footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16px 40px }
 
-/* ---------- 8. Điện thoại & máy tính bảng ---------- */
-@media (max-width: 860px) { .study { grid-template-columns: minmax(0, 1fr) } }
+/* ---------- 9. Điện thoại & máy tính bảng ---------- */
+@media (max-width: 860px) { .study, .teach { grid-template-columns: minmax(0, 1fr) } }
 @media (max-width: 600px) {
   .card { min-height: 300px }
   .opts { grid-template-columns: minmax(0, 1fr) }
-  .stats { grid-template-columns: minmax(0, 1fr) }
+  .stats, .fields { grid-template-columns: minmax(0, 1fr) }
   .tabs { flex-wrap: nowrap; overflow-x: auto }
   .tab { padding: 10px 12px; flex: none }
   .controls .btn { flex: 1 1 40% }

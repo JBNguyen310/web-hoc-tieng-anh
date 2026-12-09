@@ -30,6 +30,7 @@
         <button class="tab" role="tab" data-view="quiz" aria-selected="false">Kiểm tra</button>
         <button class="tab" role="tab" data-view="dict" aria-selected="false">Nghe &amp; viết</button>
         <button class="tab" role="tab" data-view="prog" aria-selected="false">Tiến độ</button>
+        <button class="tab" role="tab" data-view="teach" aria-selected="false">Giáo viên</button>
       </nav>
     </div>
   </header>
@@ -96,9 +97,45 @@
       <div class="rows" id="rows"></div>
       <div class="controls"><button class="btn" id="reset">Xoá tiến độ và học lại từ đầu</button></div>
     </section>
+
+    <!-- CHẾ ĐỘ 5: GIÁO VIÊN TỰ THÊM THẺ TỪ -->
+    <section class="view" id="teach" hidden>
+      <div class="teach">
+        <form class="panel" id="addForm" autocomplete="off">
+          <h2>Thêm thẻ từ mới</h2>
+          <p class="note">Từ vừa thêm xuất hiện ngay ở Thẻ từ, Kiểm tra và Nghe &amp; viết. Ô có dấu * là bắt buộc.</p>
+          <div class="fields">
+            <label class="wide">Chủ đề *
+              <input id="fTopic" list="topicList" required maxlength="40" placeholder="Chọn có sẵn hoặc gõ mới, ví dụ: Trường học">
+            </label>
+            <label>Từ tiếng Anh *<input id="fEn" required maxlength="40" placeholder="book" autocapitalize="off" spellcheck="false"></label>
+            <label>Nghĩa tiếng Việt *<input id="fVi" required maxlength="60" placeholder="quyển sách"></label>
+            <label>Phiên âm<input id="fIpa" maxlength="40" placeholder="/bʊk/"></label>
+            <label>Câu ví dụ<input id="fEx" maxlength="120" placeholder="I read a book."></label>
+            <label class="wide">Dịch câu ví dụ<input id="fExVi" maxlength="120" placeholder="Tôi đọc một quyển sách."></label>
+          </div>
+          <datalist id="topicList"></datalist>
+          <div class="msg" id="aMsg"></div>
+          <div class="controls"><button class="btn main">Thêm thẻ</button></div>
+        </form>
+
+        <div class="panel">
+          <h2 id="mineTitle">Từ đã thêm (0)</h2>
+          <ul class="list mine" id="mine"></ul>
+          <h3>Gửi cho học sinh</h3>
+          <p class="note">Từ đã thêm chỉ lưu trên trình duyệt này. Để học sinh có cùng bộ từ: bấm "Tải tệp từ vựng", gửi tệp đó cho học sinh (qua Zalo, email...), rồi học sinh mở tab Giáo viên, bấm "Nhập tệp từ vựng" và chọn tệp.</p>
+          <div class="controls">
+            <button class="btn" id="exp">Tải tệp từ vựng</button>
+            <button class="btn" id="imp">Nhập tệp từ vựng</button>
+            <input type="file" id="impFile" accept=".json,application/json" hidden>
+          </div>
+          <div class="msg" id="iMsg"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer>Tự làm bằng HTML, CSS và JavaScript · Từ vựng nằm trong tệp data.js, bạn có thể tự thêm</footer>
+  <footer>Tự làm bằng HTML, CSS và JavaScript · Giáo viên có thể tự thêm từ ở tab Giáo viên</footer>
 
   <!-- Nạp dữ liệu trước, rồi mới nạp phần xử lý -->
   <script src="data.js"></script>

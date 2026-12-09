@@ -15,7 +15,19 @@
 2. Giải nén thư mục vừa tải.
 3. Bấm đúp vào `index.html`. Trang sẽ mở trong trình duyệt.
 
-## 3. Sửa thử lần đầu
+## 3. Giáo viên tự thêm thẻ từ (không cần sửa code)
+
+1. Mở trang, bấm tab **Giáo viên**.
+2. Ở ô **Chủ đề**, chọn chủ đề có sẵn hoặc gõ tên chủ đề mới (ví dụ: Trường học).
+3. Điền từ tiếng Anh và nghĩa tiếng Việt. Phiên âm và câu ví dụ có thể bỏ trống.
+4. Bấm **Thêm thẻ**. Từ mới hiện ngay trong Thẻ từ, Kiểm tra và Nghe & viết.
+
+Từ thêm kiểu này chỉ lưu trên trình duyệt của máy đó. Để học sinh có cùng bộ từ:
+
+1. Giáo viên bấm **Tải tệp từ vựng** để tải tệp `tu-vung-them.json`, rồi gửi tệp cho học sinh (qua Zalo, email...).
+2. Học sinh mở trang, vào tab **Giáo viên**, bấm **Nhập tệp từ vựng** và chọn tệp đó.
+
+## 4. Sửa thử lần đầu
 
 Cài **Visual Studio Code** (miễn phí, tại code.visualstudio.com), rồi mở thư mục vừa giải nén bằng nó.
 
@@ -26,7 +38,7 @@ Cài **Visual Studio Code** (miễn phí, tại code.visualstudio.com), rồi m�
 
 Lưu tệp (Ctrl+S), rồi tải lại trang trong trình duyệt (F5) để xem thay đổi.
 
-## 4. Đưa trang lên mạng miễn phí (GitHub Pages)
+## 5. Đưa trang lên mạng miễn phí (GitHub Pages)
 
 Việc này chỉ cần làm một lần:
 
@@ -39,13 +51,13 @@ Việc này chỉ cần làm một lần:
 
 Từ giờ, mỗi lần bạn lưu thay đổi lên nhánh này, trang web sẽ tự cập nhật sau khoảng một phút.
 
-## 5. Sửa trực tiếp trên GitHub (không cần cài gì)
+## 6. Sửa trực tiếp trên GitHub (không cần cài gì)
 
 1. Mở tệp trên GitHub (ví dụ `data.js`).
 2. Bấm biểu tượng cây bút (**Edit**).
 3. Sửa xong, bấm **Commit changes**. Trang web sẽ tự cập nhật.
 
-## 6. Bước tiếp theo nên học
+## 7. Bước tiếp theo nên học
 
 - HTML và CSS cơ bản: developer.mozilla.org (có tiếng Việt)
 - JavaScript cơ bản: javascript.info
