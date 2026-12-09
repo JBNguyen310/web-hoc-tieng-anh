@@ -12,7 +12,7 @@
 ## 2. Xem trang trên máy của bạn
 
 1. Tải mã về: vào trang GitHub của kho, bấm nút xanh **Code**, chọn **Download ZIP**.
-2. Giải nén, mở thư mục `english`.
+2. Giải nén thư mục vừa tải.
 3. Bấm đúp vào `index.html`. Trang sẽ mở trong trình duyệt.
 
 ## 3. Sửa thử lần đầu
